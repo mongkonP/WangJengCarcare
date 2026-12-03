@@ -1,0 +1,5 @@
+@page "/data/sale-payments"
+@attribute [Authorize(Roles = "ADMIN")]
+@rendermode InteractiveServer
+
+<EntityCrudTable TEntity="WangJengCarcare.Infrastructure.Models.SalePayment" Title="Sale payments" />

@@ -1,0 +1,5 @@
+@page "/data/system-settings"
+@attribute [Authorize(Roles = "ADMIN")]
+@rendermode InteractiveServer
+
+<EntityCrudTable TEntity="WangJengCarcare.Infrastructure.Models.SystemSetting" Title="System settings" />

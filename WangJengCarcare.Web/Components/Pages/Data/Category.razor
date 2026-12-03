@@ -1,0 +1,5 @@
+@page "/data/categories"
+@attribute [Authorize(Roles = "ADMIN")]
+@rendermode InteractiveServer
+
+<EntityCrudTable TEntity="WangJengCarcare.Infrastructure.Models.Category" Title="Categories" />

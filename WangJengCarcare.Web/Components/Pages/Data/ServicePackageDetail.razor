@@ -1,0 +1,5 @@
+@page "/data/service-package-details"
+@attribute [Authorize(Roles = "ADMIN")]
+@rendermode InteractiveServer
+
+<EntityCrudTable TEntity="WangJengCarcare.Infrastructure.Models.ServicePackageDetail" Title="Service package details" />

@@ -1,0 +1,5 @@
+@page "/data/stock-count-details"
+@attribute [Authorize(Roles = "ADMIN")]
+@rendermode InteractiveServer
+
+<EntityCrudTable TEntity="WangJengCarcare.Infrastructure.Models.StockCountDetail" Title="Stock count details" />

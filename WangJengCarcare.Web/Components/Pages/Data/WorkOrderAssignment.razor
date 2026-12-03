@@ -1,0 +1,5 @@
+@page "/data/work-order-assignments"
+@attribute [Authorize(Roles = "ADMIN")]
+@rendermode InteractiveServer
+
+<EntityCrudTable TEntity="WangJengCarcare.Infrastructure.Models.WorkOrderAssignment" Title="Work order assignments" />

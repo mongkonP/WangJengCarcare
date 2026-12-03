@@ -1,0 +1,5 @@
+@page "/data/role-permissions"
+@attribute [Authorize(Roles = "ADMIN")]
+@rendermode InteractiveServer
+
+<EntityCrudTable TEntity="WangJengCarcare.Infrastructure.Models.RolePermission" Title="Role permissions" />

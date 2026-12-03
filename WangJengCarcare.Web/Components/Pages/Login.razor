@@ -1,0 +1,58 @@
+@page "/login"
+@attribute [AllowAnonymous]
+@layout Layout.LoginLayout
+
+<PageTitle>เข้าสู่ระบบ | WangJeng Carcare</PageTitle>
+
+<div class="login-shell">
+    <div class="login-card card shadow border-0">
+        <div class="card-body p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="login-mark mb-3">WJ</div>
+                <h1 class="h3 mb-1">WangJeng Carcare</h1>
+                <p class="text-muted mb-0">เข้าสู่ระบบเพื่อจัดการข้อมูลศูนย์บริการ</p>
+            </div>
+
+            @if (Error == "invalid")
+            {
+                <div class="alert alert-danger" role="alert">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</div>
+            }
+            else if (Error == "server")
+            {
+                <div class="alert alert-danger" role="alert">ระบบเข้าสู่ระบบขัดข้อง กรุณาลองใหม่ภายหลัง</div>
+            }
+            else if (Error == "forbidden")
+            {
+                <div class="alert alert-warning" role="alert">บัญชีนี้ไม่มีสิทธิ์เข้าถึงหน้านี้</div>
+            }
+
+            <form method="post" action="/account/login">
+                <AntiforgeryToken />
+                <input type="hidden" name="ReturnUrl" value="@ReturnUrl" />
+
+                <div class="mb-3">
+                    <label class="form-label" for="username">ชื่อผู้ใช้</label>
+                    <input id="username" name="Username" class="form-control form-control-lg"
+                           autocomplete="username" required autofocus />
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label" for="password">รหัสผ่าน</label>
+                    <input id="password" name="Password" type="password"
+                           class="form-control form-control-lg" autocomplete="current-password" required />
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100">เข้าสู่ระบบ</button>
+            </form>
+        </div>
+    </div>
+    <p class="text-center text-muted small mt-3 mb-0">ระบบจัดการ WangJeng Carcare</p>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "error")]
+    public string? Error { get; set; }
+
+    [SupplyParameterFromQuery(Name = "returnUrl")]
+    public string? ReturnUrl { get; set; }
+}

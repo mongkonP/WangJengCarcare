@@ -1,0 +1,302 @@
+﻿{
+   "CodeGenerationMode": 4,
+   "ContextClassName": "WangJengCarcareDBContext",
+   "ContextNamespace": null,
+   "FilterSchemas": false,
+   "IncludeConnectionString": false,
+   "IrregularWords": null,
+   "MinimumProductVersion": "2.6.1774",
+   "ModelNamespace": null,
+   "OutputContextPath": null,
+   "OutputPath": "Models",
+   "PluralRules": null,
+   "PreserveCasingWithRegex": true,
+   "ProjectRootNamespace": "WangJengCarcare.Infrastructure",
+   "Schemas": null,
+   "SelectedHandlebarsLanguage": 2,
+   "SelectedToBeGenerated": 0,
+   "SingularRules": null,
+   "T4TemplatePath": null,
+   "Tables": [
+      {
+         "Name": "[dbo].[AppointmentDetails]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Appointments]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[AuditLogs]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[CashClosingDetails]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[CashClosings]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[CashRegisters]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[CashShifts]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[CashTransactions]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Categories]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[CustomerContacts]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[CustomerGroups]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Customers]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[DocumentSequences]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Employees]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[GoodsReceiptDetails]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[GoodsReceipts]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[MemberPoints]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[MemberPointTransactions]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[PaymentMethods]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Permissions]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[ProductBarcodes]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[ProductPrices]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Products]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[PromotionDetails]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Promotions]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[PurchaseOrderDetails]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[PurchaseOrders]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[RolePermissions]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Roles]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[SaleCancellations]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[SaleDetails]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[SalePayments]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[SaleReturnDetails]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[SaleReturns]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Sales]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[ServiceCategories]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[ServicePackageDetails]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[ServicePackages]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[ServiceProductRequirements]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Services]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[StockAdjustmentDetails]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[StockAdjustments]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[StockBalances]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[StockCountDetails]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[StockCounts]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[StockTransactions]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Suppliers]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[SystemSettings]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Units]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[UserRoles]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Users]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[VehicleBrands]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[VehicleInspectionPhotos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[VehicleInspections]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[VehicleModels]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Vehicles]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[VehicleServicePrices]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[VehicleTypes]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Warehouses]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[WorkOrderAssignments]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[WorkOrderDetails]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[WorkOrders]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[WorkOrderStatusHistories]",
+         "ObjectType": 0
+      }
+   ],
+   "UiHint": null,
+   "UncountableWords": null,
+   "UseAsyncStoredProcedureCalls": true,
+   "UseBoolPropertiesWithoutDefaultSql": false,
+   "UseDatabaseNames": true,
+   "UseDatabaseNamesForRoutines": true,
+   "UseDateOnlyTimeOnly": true,
+   "UseDbContextSplitting": false,
+   "UseDecimalDataAnnotationForSprocResult": true,
+   "UseFluentApiOnly": true,
+   "UseHandleBars": false,
+   "UseHierarchyId": false,
+   "UseInflector": true,
+   "UseInternalAccessModifiersForSprocsAndFunctions": false,
+   "UseLegacyPluralizer": false,
+   "UseManyToManyEntity": false,
+   "UseNoDefaultConstructor": false,
+   "UseNoNavigations": false,
+   "UseNoObjectFilter": false,
+   "UseNodaTime": false,
+   "UseNullableReferences": false,
+   "UsePrefixNavigationNaming": false,
+   "UseSchemaFolders": false,
+   "UseSchemaNamespaces": false,
+   "UseSpatial": false,
+   "UseT4": false,
+   "UseT4Split": false,
+   "UseTypedTvpParameters": true
+}

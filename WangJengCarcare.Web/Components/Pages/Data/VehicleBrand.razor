@@ -1,0 +1,5 @@
+@page "/data/vehicle-brands"
+@attribute [Authorize(Roles = "ADMIN")]
+@rendermode InteractiveServer
+
+<EntityCrudTable TEntity="WangJengCarcare.Infrastructure.Models.VehicleBrand" Title="Vehicle brands" />

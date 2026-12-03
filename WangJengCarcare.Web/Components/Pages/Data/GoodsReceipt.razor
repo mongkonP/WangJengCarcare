@@ -1,0 +1,5 @@
+@page "/data/goods-receipts"
+@attribute [Authorize(Roles = "ADMIN")]
+@rendermode InteractiveServer
+
+<EntityCrudTable TEntity="WangJengCarcare.Infrastructure.Models.GoodsReceipt" Title="Goods receipts" />

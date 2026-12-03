@@ -1,0 +1,5 @@
+@page "/data/document-sequences"
+@attribute [Authorize(Roles = "ADMIN")]
+@rendermode InteractiveServer
+
+<EntityCrudTable TEntity="WangJengCarcare.Infrastructure.Models.DocumentSequence" Title="Document sequences" />

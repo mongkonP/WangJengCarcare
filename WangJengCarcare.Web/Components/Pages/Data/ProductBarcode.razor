@@ -1,0 +1,5 @@
+@page "/data/product-barcodes"
+@attribute [Authorize(Roles = "ADMIN")]
+@rendermode InteractiveServer
+
+<EntityCrudTable TEntity="WangJengCarcare.Infrastructure.Models.ProductBarcode" Title="Product barcodes" />

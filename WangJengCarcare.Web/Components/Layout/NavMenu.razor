@@ -1,0 +1,114 @@
+<div class="brand-block">
+    <div class="brand-mark">WJ</div>
+    <div>
+        <div class="fw-bold">WangJeng</div>
+        <div class="small text-white-50">Carcare management</div>
+    </div>
+</div>
+
+<nav class="nav flex-column px-2 pb-3">
+    <NavLink class="nav-link" href="" Match="NavLinkMatch.All">ภาพรวม</NavLink>
+
+    <AuthorizeView Roles="ADMIN">
+        <Authorized>
+            <details class="nav-group">
+                <summary>Step 2 · ข้อมูลพื้นฐาน</summary>
+                <div class="nav-group-links">
+                    <NavLink class="nav-link" href="data/units">หน่วยนับ</NavLink>
+                    <NavLink class="nav-link" href="data/vehicle-types">ประเภทรถ</NavLink>
+                    <NavLink class="nav-link" href="data/vehicle-brands">ยี่ห้อรถ</NavLink>
+                    <NavLink class="nav-link" href="data/vehicle-models">รุ่นรถ</NavLink>
+                    <NavLink class="nav-link" href="data/categories">หมวดสินค้า</NavLink>
+                    <NavLink class="nav-link" href="data/service-categories">หมวดบริการ</NavLink>
+                    <NavLink class="nav-link" href="data/services">บริการ</NavLink>
+                    <NavLink class="nav-link" href="data/service-packages">แพ็กเกจบริการ</NavLink>
+                    <NavLink class="nav-link" href="data/service-package-details">รายการในแพ็กเกจ</NavLink>
+                    <NavLink class="nav-link" href="data/service-product-requirements">สินค้าที่ใช้ในบริการ</NavLink>
+                    <NavLink class="nav-link" href="data/vehicle-service-prices">ราคาบริการตามประเภทรถ</NavLink>
+                    <NavLink class="nav-link" href="data/payment-methods">ช่องทางชำระเงิน</NavLink>
+                    <NavLink class="nav-link" href="data/cash-registers">จุดรับชำระ</NavLink>
+                    <NavLink class="nav-link" href="data/warehouses">คลังสินค้า</NavLink>
+                </div>
+            </details>
+
+            <details class="nav-group">
+                <summary>Step 3 · ลูกค้าและรถ</summary>
+                <div class="nav-group-links">
+                    <NavLink class="nav-link" href="data/customer-groups">กลุ่มลูกค้า</NavLink>
+                    <NavLink class="nav-link" href="data/customers">ลูกค้า</NavLink>
+                    <NavLink class="nav-link" href="data/customer-contacts">ผู้ติดต่อ</NavLink>
+                    <NavLink class="nav-link" href="data/vehicles">รถยนต์</NavLink>
+                </div>
+            </details>
+
+            <details class="nav-group">
+                <summary>Step 4 · สินค้าและคลัง</summary>
+                <div class="nav-group-links">
+                    <NavLink class="nav-link" href="data/suppliers">ผู้จำหน่าย</NavLink>
+                    <NavLink class="nav-link" href="data/products">สินค้า</NavLink>
+                    <NavLink class="nav-link" href="data/product-barcodes">บาร์โค้ด</NavLink>
+                    <NavLink class="nav-link" href="data/product-prices">ราคาสินค้า</NavLink>
+                </div>
+            </details>
+
+            <details class="nav-group">
+                <summary>Step 5 · โปรโมชั่น</summary>
+                <div class="nav-group-links">
+                    <NavLink class="nav-link" href="data/promotions">โปรโมชั่น</NavLink>
+                    <NavLink class="nav-link" href="data/promotion-details">รายละเอียดโปรโมชั่น</NavLink>
+                </div>
+            </details>
+
+            <details class="nav-group">
+                <summary>Step 6 · ผู้ใช้และผู้ดูแล</summary>
+                <div class="nav-group-links">
+                    <NavLink class="nav-link" href="data/employees">พนักงาน</NavLink>
+                    <NavLink class="nav-link" href="data/roles">บทบาท</NavLink>
+                    <NavLink class="nav-link" href="data/permissions">รายการสิทธิ์</NavLink>
+                    <NavLink class="nav-link" href="data/role-permissions">สิทธิ์ของบทบาท</NavLink>
+                    <NavLink class="nav-link" href="data/users">ผู้ใช้งาน</NavLink>
+                    <NavLink class="nav-link" href="data/user-roles">สิทธิ์ผู้ใช้งาน</NavLink>
+                    <NavLink class="nav-link" href="data/system-settings">ตั้งค่าระบบ</NavLink>
+                </div>
+            </details>
+
+            <details class="nav-group">
+                <summary>Step 7 · รายการปฏิบัติงาน</summary>
+                <div class="nav-group-links">
+                    <NavLink class="nav-link" href="data/appointments">นัดหมาย</NavLink>
+                    <NavLink class="nav-link" href="data/appointment-details">รายละเอียดนัดหมาย</NavLink>
+                    <NavLink class="nav-link" href="data/vehicle-inspections">ตรวจสภาพรถ</NavLink>
+                    <NavLink class="nav-link" href="data/vehicle-inspection-photos">ภาพตรวจสภาพรถ</NavLink>
+                    <NavLink class="nav-link" href="data/work-orders">ใบสั่งงาน</NavLink>
+                    <NavLink class="nav-link" href="data/work-order-assignments">มอบหมายงาน</NavLink>
+                    <NavLink class="nav-link" href="data/work-order-details">รายการใบสั่งงาน</NavLink>
+                    <NavLink class="nav-link" href="data/work-order-status-histories">ประวัติสถานะใบสั่งงาน</NavLink>
+                    <NavLink class="nav-link" href="data/sales">การขาย</NavLink>
+                    <NavLink class="nav-link" href="data/sale-details">รายการขาย</NavLink>
+                    <NavLink class="nav-link" href="data/sale-payments">การชำระเงิน</NavLink>
+                    <NavLink class="nav-link" href="data/sale-cancellations">ยกเลิกการขาย</NavLink>
+                    <NavLink class="nav-link" href="data/sale-returns">คืนสินค้า</NavLink>
+                    <NavLink class="nav-link" href="data/sale-return-details">รายละเอียดการคืน</NavLink>
+                    <NavLink class="nav-link" href="data/cash-shifts">กะเงินสด</NavLink>
+                    <NavLink class="nav-link" href="data/cash-transactions">รายการเงินสด</NavLink>
+                    <NavLink class="nav-link" href="data/cash-closings">ปิดยอดเงินสด</NavLink>
+                    <NavLink class="nav-link" href="data/cash-closing-details">รายละเอียดปิดยอด</NavLink>
+                    <NavLink class="nav-link" href="data/purchase-orders">ใบสั่งซื้อ</NavLink>
+                    <NavLink class="nav-link" href="data/purchase-order-details">รายการใบสั่งซื้อ</NavLink>
+                    <NavLink class="nav-link" href="data/goods-receipts">รับสินค้า</NavLink>
+                    <NavLink class="nav-link" href="data/goods-receipt-details">รายการรับสินค้า</NavLink>
+                    <NavLink class="nav-link" href="data/stock-balances">ยอดคงเหลือสินค้า</NavLink>
+                    <NavLink class="nav-link" href="data/stock-transactions">รายการเคลื่อนไหวสินค้า</NavLink>
+                    <NavLink class="nav-link" href="data/stock-adjustments">ปรับปรุงสต็อก</NavLink>
+                    <NavLink class="nav-link" href="data/stock-adjustment-details">รายละเอียดปรับสต็อก</NavLink>
+                    <NavLink class="nav-link" href="data/stock-counts">ตรวจนับสต็อก</NavLink>
+                    <NavLink class="nav-link" href="data/stock-count-details">รายการตรวจนับสต็อก</NavLink>
+                    <NavLink class="nav-link" href="data/member-points">คะแนนสมาชิก</NavLink>
+                    <NavLink class="nav-link" href="data/member-point-transactions">ประวัติคะแนนสมาชิก</NavLink>
+                    <NavLink class="nav-link" href="data/document-sequences">รูปแบบเลขเอกสาร</NavLink>
+                    <NavLink class="nav-link" href="data/audit-logs">ประวัติการแก้ไข</NavLink>
+                </div>
+            </details>
+        </Authorized>
+    </AuthorizeView>
+</nav>

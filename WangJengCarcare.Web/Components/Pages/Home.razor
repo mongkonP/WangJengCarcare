@@ -1,0 +1,47 @@
+﻿@page "/"
+@attribute [Authorize]
+@rendermode InteractiveServer
+
+<PageTitle>ภาพรวม | WangJeng Carcare</PageTitle>
+
+<div class="container-fluid px-0">
+    <div class="mb-4">
+        <h1 class="h3">ภาพรวมระบบ</h1>
+        <p class="text-muted mb-0">จัดการข้อมูลหลักของ WangJeng Carcare</p>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-sm-6 col-xl-3">
+            <a class="dashboard-link card shadow-sm h-100" href="data/customers">
+                <div class="card-body">
+                    <div class="text-muted small">CUSTOMER</div>
+                    <div class="h5 mt-2 mb-0">จัดการลูกค้า</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <a class="dashboard-link card shadow-sm h-100" href="data/vehicles">
+                <div class="card-body">
+                    <div class="text-muted small">VEHICLE</div>
+                    <div class="h5 mt-2 mb-0">จัดการรถยนต์</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <a class="dashboard-link card shadow-sm h-100" href="data/services">
+                <div class="card-body">
+                    <div class="text-muted small">SERVICE</div>
+                    <div class="h5 mt-2 mb-0">จัดการบริการ</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <a class="dashboard-link card shadow-sm h-100" href="data/products">
+                <div class="card-body">
+                    <div class="text-muted small">PRODUCT</div>
+                    <div class="h5 mt-2 mb-0">จัดการสินค้า</div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>

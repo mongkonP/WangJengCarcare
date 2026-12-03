@@ -1,0 +1,5 @@
+@page "/data/member-point-transactions"
+@attribute [Authorize(Roles = "ADMIN")]
+@rendermode InteractiveServer
+
+<EntityCrudTable TEntity="WangJengCarcare.Infrastructure.Models.MemberPointTransaction" Title="Member point transactions" />

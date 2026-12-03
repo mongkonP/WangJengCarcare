@@ -1,0 +1,659 @@
+@typeparam TEntity where TEntity : class, new()
+@using System.Globalization
+@using System.Reflection
+@using System.Security.Claims
+@using WangJengCarcare.Infrastructure.Models
+@using WangJengCarcare.Infrastructure.Services
+@inject IEntityService<TEntity, long> DataService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject CurrentUserContext CurrentUserContext
+@inject IPasswordHasher<User> PasswordHasher
+@inject ILogger<EntityCrudTable<TEntity>> Logger
+@inject IWebHostEnvironment WebHostEnvironment
+
+<PageTitle>@Title</PageTitle>
+
+<div class="container-fluid px-0">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h3 class="mb-1">@Title</h3>
+            <p class="text-muted mb-0">จัดการข้อมูล @Title</p>
+        </div>
+        <button type="button" class="btn btn-outline-primary" @onclick="StartNew">เพิ่มรายการ</button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger" role="alert">@errorMessage</div>
+    }
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="alert alert-success" role="alert">@successMessage</div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white">
+            <strong>@(isEditing ? $"แก้ไข {Title} (ID: {GetEntityId(formModel)})" : $"เพิ่ม {Title}")</strong>
+        </div>
+        <div class="card-body">
+            <div class="row g-3 mb-3">
+                <div class="col-md-6 col-lg-4">
+                    <label class="form-label">ID</label>
+                    <input class="form-control" value="@GetMetadataId()" readonly />
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <label class="form-label">Created at</label>
+                    <input class="form-control" value="@GetMetadataDate(nameof(User.CreatedAt))" readonly />
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <label class="form-label">Last modified</label>
+                    <input class="form-control" value="@GetLastModifiedDate()" readonly />
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <label class="form-label">Modified by</label>
+                    <input class="form-control" value="@GetModifiedBy()" readonly />
+                </div>
+                @if (typeof(TEntity).GetProperty(nameof(User.LastLoginAt)) is not null)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label">Last login</label>
+                        <input class="form-control" value="@GetMetadataDate(nameof(User.LastLoginAt))" readonly />
+                    </div>
+                }
+            </div>
+            <div class="row g-3">
+                @foreach (var property in editProperties)
+                {
+                    var inputId = $"field-{property.Name}";
+                    <div class="@GetFieldColumnClass(property)">
+                        @if (IsBoolean(property.PropertyType))
+                        {
+                            <div class="form-check pt-4">
+                                <input id="@inputId" type="checkbox" class="form-check-input"
+                                       checked="@GetBooleanValue(property)"
+                                       @onchange="args => SetFieldValue(property, args.Value)" />
+                                <label class="form-check-label" for="@inputId">@property.Name</label>
+                            </div>
+                        }
+                        else
+                        {
+                            <label class="form-label" for="@inputId">@property.Name</label>
+                            @if (IsLongText(property))
+                            {
+                                <textarea id="@inputId" class="form-control" rows="3"
+                                          value="@GetEditorValue(property)"
+                                          @onchange="args => SetFieldValue(property, args.Value)"></textarea>
+                            }
+                            else
+                            {
+                                <input id="@inputId" type="@GetInputType(property.PropertyType)" class="form-control"
+                                       step="any"
+                                       readonly="@IsGeneratedCode(property)"
+                                       placeholder="@GetEditorPlaceholder(property)"
+                                       value="@GetEditorValue(property)"
+                                       @onchange="args => SetFieldValue(property, args.Value)" />
+                            }
+                        }
+                    </div>
+                }
+
+                @if (typeof(TEntity) == typeof(User))
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <label class="form-label" for="user-password">@(isEditing ? "เปลี่ยนรหัสผ่าน (เว้นว่างหากไม่เปลี่ยน)" : "รหัสผ่าน")</label>
+                        <input id="user-password" type="password" class="form-control"
+                               autocomplete="new-password" @bind="passwordInput" />
+                    </div>
+                }
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="button" class="btn btn-primary" @onclick="SaveRecord" disabled="@isBusy">
+                    @(isBusy ? "กำลังบันทึก..." : isEditing ? "บันทึกการแก้ไข" : "บันทึกรายการ")
+                </button>
+                <button type="button" class="btn btn-secondary" @onclick="StartNew" disabled="@isBusy">ล้างฟอร์ม</button>
+            </div>
+        </div>
+    </div>
+
+    @if (isDeletePending)
+    {
+        <div class="alert alert-warning">
+            ยืนยันการปิดใช้งานรายการ ID <strong>@pendingDeleteId</strong> หรือไม่?
+            <div class="d-flex gap-2 mt-2">
+                <button type="button" class="btn btn-danger btn-sm" @onclick="ConfirmDelete" disabled="@isBusy">ยืนยัน</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="CancelDelete">ยกเลิก</button>
+            </div>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <strong>รายการ (@filteredRecords.Count.ToString("N0", CultureInfo.CurrentCulture))</strong>
+            <div class="d-flex gap-2">
+                <input type="search" class="form-control form-control-sm" placeholder="ค้นหา..."
+                       value="@searchTerm" @oninput="OnSearchChanged" />
+                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="LoadRecords">รีเฟรช</button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="crud-table table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        @foreach (var property in displayProperties)
+                        {
+                            <th>@property.Name</th>
+                        }
+                        <th class="text-end">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (filteredRecords.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="@(displayProperties.Count + 1)" class="text-center text-muted py-4">ไม่พบข้อมูล</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var record in PageRecords)
+                        {
+                            <tr class="@(isEditing && ReferenceEquals(formModel, record) ? "table-primary" : null)">
+                                @foreach (var property in displayProperties)
+                                {
+                                    <td>@FormatValue(property.GetValue(record))</td>
+                                }
+                                <td class="text-end text-nowrap">
+                                    <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                                            @onclick="() => EditRecord(record)">แก้ไข</button>
+                                    @if (SupportsSoftDelete)
+                                    {
+                                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                                @onclick="() => RequestDelete(record)">ปิดใช้งาน</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (filteredRecords.Count > 0)
+        {
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                            disabled="@(currentPage <= 1)" @onclick="() => GoToPage(currentPage - 1)">ก่อนหน้า</button>
+                    <label class="small text-muted" for="page-number">ไปที่หน้า</label>
+                    <input id="page-number" type="number" class="form-control form-control-sm text-center"
+                           style="width: 76px" min="1" max="@TotalPages" value="@currentPage"
+                           @onchange="OnPageInputChanged" />
+                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                            disabled="@(currentPage >= TotalPages)" @onclick="() => GoToPage(currentPage + 1)">ถัดไป</button>
+                </div>
+                <span class="text-muted small fw-semibold">
+                    หน้า @currentPage / @TotalPages · @filteredRecords.Count.ToString("N0", CultureInfo.CurrentCulture) รายการ
+                </span>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private const int PageSize = 20;
+    private List<TEntity> records = [];
+    private List<TEntity> filteredRecords = [];
+    private List<PropertyInfo> displayProperties = [];
+    private List<PropertyInfo> editProperties = [];
+    private TEntity formModel = new();
+    private bool isEditing;
+    private bool isDeletePending;
+    private bool isBusy;
+    private long pendingDeleteId;
+    private int currentPage = 1;
+    private string searchTerm = string.Empty;
+    private string passwordInput = string.Empty;
+    private string? errorMessage;
+    private string? successMessage;
+    private EntityAuditInfo? formAuditInfo;
+    private readonly HashSet<string> invalidFields = [];
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    private int TotalPages => Math.Max(1, (filteredRecords.Count + PageSize - 1) / PageSize);
+    private IEnumerable<TEntity> PageRecords => filteredRecords.Skip((currentPage - 1) * PageSize).Take(PageSize);
+    private bool SupportsSoftDelete => typeof(TEntity).GetProperty("IsActive")?.PropertyType == typeof(bool);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        if (authenticationState.User.Identity?.IsAuthenticated == true)
+        {
+            var userIdValue = authenticationState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!long.TryParse(userIdValue, NumberStyles.None, CultureInfo.InvariantCulture, out var userId) ||
+                userId <= 0)
+            {
+                throw new InvalidOperationException(
+                    "The authenticated user does not have a valid numeric identifier.");
+            }
+
+            CurrentUserContext.SetUser(userId);
+        }
+
+        displayProperties = GetDisplayProperties();
+        editProperties = GetEditProperties();
+        StartNew();
+        LoadRecords();
+    }
+
+    private void LoadRecords()
+    {
+        try
+        {
+            records = DataService.GetAll().Where(IsActive).ToList();
+            ApplySearch();
+            errorMessage = null;
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Loading {EntityType} records failed.", typeof(TEntity).Name);
+            records.Clear();
+            filteredRecords.Clear();
+            currentPage = 1;
+            errorMessage = WebHostEnvironment.IsDevelopment()
+                ? $"โหลดข้อมูล {typeof(TEntity).Name} ไม่สำเร็จ: {exception.GetBaseException().Message}"
+                : "โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
+        }
+    }
+
+    private void StartNew()
+    {
+        formModel = new TEntity();
+        isEditing = false;
+        isDeletePending = false;
+        passwordInput = string.Empty;
+        formAuditInfo = null;
+        invalidFields.Clear();
+        errorMessage = null;
+        successMessage = null;
+    }
+
+    private void EditRecord(TEntity item)
+    {
+        formModel = item;
+        isEditing = true;
+        isDeletePending = false;
+        passwordInput = string.Empty;
+        var id = GetEntityId(item);
+        formAuditInfo = id is > 0 ? DataService.GetAuditInfo(id.Value) : null;
+        invalidFields.Clear();
+        errorMessage = null;
+        successMessage = null;
+    }
+
+    private void OnSearchChanged(ChangeEventArgs args)
+    {
+        searchTerm = args.Value?.ToString() ?? string.Empty;
+        currentPage = 1;
+        ApplySearch();
+    }
+
+    private void ApplySearch()
+    {
+        var term = searchTerm.Trim();
+        filteredRecords = string.IsNullOrEmpty(term)
+            ? records.ToList()
+            : records.Where(record => displayProperties.Any(property =>
+                Convert.ToString(property.GetValue(record), CultureInfo.CurrentCulture)?.Contains(
+                    term,
+                    StringComparison.CurrentCultureIgnoreCase) == true)).ToList();
+        currentPage = Math.Clamp(currentPage, 1, TotalPages);
+    }
+
+    private void SetFieldValue(PropertyInfo property, object? rawValue)
+    {
+        try
+        {
+            property.SetValue(formModel, ConvertFieldValue(property.PropertyType, rawValue?.ToString()));
+            invalidFields.Remove(property.Name);
+            if (invalidFields.Count == 0)
+            {
+                errorMessage = null;
+            }
+        }
+        catch (Exception exception)
+        {
+            invalidFields.Add(property.Name);
+            errorMessage = $"{property.Name}: {exception.Message}";
+        }
+    }
+
+    private async Task SaveRecord()
+    {
+        if (invalidFields.Count > 0)
+        {
+            return;
+        }
+
+        isBusy = true;
+        errorMessage = null;
+        successMessage = null;
+        try
+        {
+            string saveMessage;
+            if (typeof(TEntity) == typeof(User))
+            {
+                var user = (User)(object)formModel;
+                if (!isEditing && string.IsNullOrEmpty(passwordInput))
+                {
+                    throw new InvalidOperationException("กรุณากำหนดรหัสผ่านสำหรับบัญชีใหม่");
+                }
+
+                if (!string.IsNullOrEmpty(passwordInput))
+                {
+                    if (passwordInput.Length < 12)
+                    {
+                        throw new InvalidOperationException("รหัสผ่านต้องมีความยาวอย่างน้อย 12 ตัวอักษร");
+                    }
+
+                    user.PasswordHash = PasswordHasher.HashPassword(user, passwordInput);
+                }
+            }
+
+            if (isEditing)
+            {
+                DataService.Update(formModel);
+                saveMessage = "บันทึกการแก้ไขเรียบร้อยแล้ว";
+            }
+            else
+            {
+                var id = DataService.Insert(formModel);
+                saveMessage = $"บันทึกรายการเรียบร้อยแล้ว (ID: {id})";
+            }
+
+            StartNew();
+            LoadRecords();
+            successMessage = saveMessage;
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Saving {EntityType} record failed.", typeof(TEntity).Name);
+            errorMessage = "บันทึกไม่สำเร็จ กรุณาตรวจสอบข้อมูลและลองอีกครั้ง";
+        }
+        finally
+        {
+            isBusy = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void RequestDelete(TEntity item)
+    {
+        var id = GetEntityId(item);
+        if (id is null)
+        {
+            errorMessage = "ไม่พบรหัสรายการที่ต้องการปิดใช้งาน";
+            return;
+        }
+
+        pendingDeleteId = id.Value;
+        isDeletePending = true;
+        errorMessage = null;
+    }
+
+    private void ConfirmDelete()
+    {
+        if (!isDeletePending || !SupportsSoftDelete)
+        {
+            return;
+        }
+
+        try
+        {
+            DataService.Delete(pendingDeleteId);
+            isDeletePending = false;
+            successMessage = "ปิดใช้งานรายการเรียบร้อยแล้ว";
+            LoadRecords();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Deactivating {EntityType} record {EntityId} failed.", typeof(TEntity).Name, pendingDeleteId);
+            errorMessage = "ปิดใช้งานไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
+        }
+    }
+
+    private void CancelDelete() => isDeletePending = false;
+
+    private void GoToPage(int page) => currentPage = Math.Clamp(page, 1, TotalPages);
+
+    private void OnPageInputChanged(ChangeEventArgs args)
+    {
+        if (int.TryParse(args.Value?.ToString(), out var page))
+        {
+            GoToPage(page);
+        }
+    }
+
+    private string GetEditorValue(PropertyInfo property)
+    {
+        var value = property.GetValue(formModel);
+        if (value is DateTime date)
+        {
+            return date.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture);
+        }
+
+        return Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
+    }
+
+    private string GetMetadataId()
+    {
+        var id = GetEntityId(formModel);
+        return id is > 0
+            ? id.Value.ToString(CultureInfo.InvariantCulture)
+            : "Assigned when saved";
+    }
+
+    private string GetMetadataDate(string propertyName)
+    {
+        if (isEditing &&
+            typeof(TEntity).GetProperty(propertyName)?.GetValue(formModel) is DateTime value &&
+            value > DateTime.MinValue)
+        {
+            return value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.CurrentCulture);
+        }
+
+        return string.Empty;
+    }
+
+    private string GetLastModifiedDate()
+    {
+        var date = formAuditInfo?.UpdatedAt;
+        if (date is null && isEditing &&
+            typeof(TEntity).GetProperty(nameof(User.UpdatedAt))?.GetValue(formModel) is DateTime updatedAt)
+        {
+            date = updatedAt;
+        }
+
+        return date is { } value && value > DateTime.MinValue
+            ? value.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.CurrentCulture)
+            : string.Empty;
+    }
+
+    private string GetModifiedBy() => formAuditInfo?.UpdatedBy ?? string.Empty;
+
+    private static bool IsGeneratedCode(PropertyInfo property) =>
+        DocumentNumberDefinitions.TryGet(typeof(TEntity), out var definition) &&
+        property.Name == definition.PropertyName;
+
+    private string? GetEditorPlaceholder(PropertyInfo property) =>
+        IsGeneratedCode(property) && !isEditing
+            ? "Generated when saved"
+            : null;
+
+    private bool GetBooleanValue(PropertyInfo property) => property.GetValue(formModel) is true;
+
+    private static object? ConvertFieldValue(Type propertyType, string? text)
+    {
+        var nullableType = Nullable.GetUnderlyingType(propertyType);
+        var valueType = nullableType ?? propertyType;
+        if (valueType == typeof(bool))
+        {
+            return bool.TryParse(text, out var boolean) && boolean;
+        }
+
+        if (string.IsNullOrEmpty(text))
+        {
+            if (nullableType is not null)
+            {
+                return null;
+            }
+
+            if (valueType == typeof(string))
+            {
+                return string.Empty;
+            }
+
+            throw new InvalidOperationException("ต้องระบุข้อมูล");
+        }
+
+        if (valueType == typeof(string))
+        {
+            return text;
+        }
+
+        if (valueType == typeof(bool))
+        {
+            return bool.Parse(text);
+        }
+
+        if (valueType == typeof(DateTime))
+        {
+            return DateTime.Parse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal);
+        }
+
+        if (valueType == typeof(long))
+        {
+            return long.Parse(text, NumberStyles.Integer, CultureInfo.InvariantCulture);
+        }
+
+        if (valueType == typeof(int))
+        {
+            return int.Parse(text, NumberStyles.Integer, CultureInfo.InvariantCulture);
+        }
+
+        if (valueType == typeof(decimal))
+        {
+            return decimal.Parse(text, NumberStyles.Number, CultureInfo.InvariantCulture);
+        }
+
+        if (valueType == typeof(double))
+        {
+            return double.Parse(text, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture);
+        }
+
+        if (valueType == typeof(short))
+        {
+            return short.Parse(text, NumberStyles.Integer, CultureInfo.InvariantCulture);
+        }
+
+        if (valueType == typeof(byte))
+        {
+            return byte.Parse(text, NumberStyles.Integer, CultureInfo.InvariantCulture);
+        }
+
+        if (valueType == typeof(Guid))
+        {
+            return Guid.Parse(text);
+        }
+
+        if (valueType.IsEnum)
+        {
+            return Enum.Parse(valueType, text, ignoreCase: true);
+        }
+
+        return Convert.ChangeType(text, valueType, CultureInfo.InvariantCulture);
+    }
+
+    private static List<PropertyInfo> GetDisplayProperties() =>
+        GetScalarProperties().Where(property => property.Name is not "PasswordHash" and not "RowVersion").ToList();
+
+    private static List<PropertyInfo> GetEditProperties() =>
+        GetScalarProperties()
+            .Where(property => property.CanWrite &&
+                property.Name is not "Id" and
+                not "CreatedAt" and
+                not "UpdatedAt" and
+                not "LastLoginAt" and
+                not "PasswordHash" and
+                not "RowVersion")
+            .ToList();
+
+    private static IEnumerable<PropertyInfo> GetScalarProperties() =>
+        typeof(TEntity).GetProperties(BindingFlags.Instance | BindingFlags.Public)
+            .Where(property => property.CanRead &&
+                               IsSupportedType(property.PropertyType));
+
+    private static bool IsSupportedType(Type propertyType)
+    {
+        var type = Nullable.GetUnderlyingType(propertyType) ?? propertyType;
+        return type.IsPrimitive ||
+               type.IsEnum ||
+               type == typeof(string) ||
+               type == typeof(decimal) ||
+               type == typeof(DateTime) ||
+               type == typeof(Guid);
+    }
+
+    private static bool IsBoolean(Type propertyType) =>
+        (Nullable.GetUnderlyingType(propertyType) ?? propertyType) == typeof(bool);
+
+    private static bool IsLongText(PropertyInfo property) =>
+        property.PropertyType == typeof(string) &&
+        property.Name is "Notes" or "Description" or "Address";
+
+    private static string GetFieldColumnClass(PropertyInfo property) =>
+        IsLongText(property) ? "col-12" : "col-md-6 col-lg-4";
+
+    private static string GetInputType(Type propertyType)
+    {
+        var type = Nullable.GetUnderlyingType(propertyType) ?? propertyType;
+        if (type == typeof(DateTime))
+        {
+            return "datetime-local";
+        }
+
+        if (type == typeof(decimal) || type == typeof(double) ||
+            type == typeof(float) || type == typeof(int) ||
+            type == typeof(long) || type == typeof(short) ||
+            type == typeof(byte))
+        {
+            return "number";
+        }
+
+        return "text";
+    }
+
+    private static bool IsActive(TEntity entity)
+    {
+        var property = typeof(TEntity).GetProperty("IsActive");
+        return property?.PropertyType != typeof(bool) || property.GetValue(entity) is true;
+    }
+
+    private static long? GetEntityId(TEntity entity)
+    {
+        var id = typeof(TEntity).GetProperty("Id")?.GetValue(entity);
+        return id is long key ? key : null;
+    }
+
+    private static string FormatValue(object? value) =>
+        value switch
+        {
+            null => string.Empty,
+            bool boolean => boolean ? "ใช่" : "ไม่ใช่",
+            DateTime dateTime => dateTime.ToString("dd/MM/yyyy HH:mm", CultureInfo.CurrentCulture),
+            _ => Convert.ToString(value, CultureInfo.CurrentCulture) ?? string.Empty
+        };
+}

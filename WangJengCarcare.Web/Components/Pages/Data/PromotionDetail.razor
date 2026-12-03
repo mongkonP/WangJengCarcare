@@ -1,0 +1,5 @@
+@page "/data/promotion-details"
+@attribute [Authorize(Roles = "ADMIN")]
+@rendermode InteractiveServer
+
+<EntityCrudTable TEntity="WangJengCarcare.Infrastructure.Models.PromotionDetail" Title="Promotion details" />

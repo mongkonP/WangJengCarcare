@@ -1,0 +1,5 @@
+@page "/data/purchase-orders"
+@attribute [Authorize(Roles = "ADMIN")]
+@rendermode InteractiveServer
+
+<EntityCrudTable TEntity="WangJengCarcare.Infrastructure.Models.PurchaseOrder" Title="Purchase orders" />

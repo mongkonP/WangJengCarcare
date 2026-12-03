@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>2e7e6ea1-aa07-403f-b9f7-92397b3ee7af</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WangJengCarcare.Infrastructure\WangJengCarcare.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

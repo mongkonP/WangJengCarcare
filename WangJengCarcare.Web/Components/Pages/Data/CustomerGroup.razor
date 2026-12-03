@@ -1,0 +1,5 @@
+@page "/data/customer-groups"
+@attribute [Authorize(Roles = "ADMIN")]
+@rendermode InteractiveServer
+
+<EntityCrudTable TEntity="WangJengCarcare.Infrastructure.Models.CustomerGroup" Title="Customer groups" />

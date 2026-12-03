@@ -1,0 +1,5 @@
+@page "/data/work-order-status-histories"
+@attribute [Authorize(Roles = "ADMIN")]
+@rendermode InteractiveServer
+
+<EntityCrudTable TEntity="WangJengCarcare.Infrastructure.Models.WorkOrderStatusHistory" Title="Work order status histories" />

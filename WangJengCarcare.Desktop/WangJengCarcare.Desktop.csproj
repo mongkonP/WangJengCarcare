@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="TORServices.Core">
+      <HintPath>..\..\..\TORServices\src\TORServices.WinForms\bin\Debug\net9.0-windows\TORServices.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="TORServices.Foundation">
+      <HintPath>..\..\..\TORServices\src\TORServices.WinForms\bin\Debug\net9.0-windows\TORServices.Foundation.dll</HintPath>
+    </Reference>
+    <Reference Include="TORServices.Systems">
+      <HintPath>..\..\..\TORServices\src\TORServices.WinForms\bin\Debug\net9.0-windows\TORServices.Systems.dll</HintPath>
+    </Reference>
+    <Reference Include="TORServices.WinForms">
+      <HintPath>..\..\..\TORServices\src\TORServices.WinForms\bin\Debug\net9.0-windows\TORServices.WinForms.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WangJengCarcare.Infrastructure\WangJengCarcare.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

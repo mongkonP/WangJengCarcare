@@ -1,0 +1,5 @@
+@page "/data/vehicle-inspection-photos"
+@attribute [Authorize(Roles = "ADMIN")]
+@rendermode InteractiveServer
+
+<EntityCrudTable TEntity="WangJengCarcare.Infrastructure.Models.VehicleInspectionPhoto" Title="Vehicle inspection photos" />
